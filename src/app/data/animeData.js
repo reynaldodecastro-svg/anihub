@@ -101,4 +101,18 @@ export const ANIME_LIST = [
       { number: 5, title: "Curse Womb Must Die -II-" },
     ],
   },
+  {
+    id: "black-clover",
+    title: "Black Clover",
+    genre: "Action",
+    episodes: 170,
+    rating: "8.2",
+    image: "/blackclover.jpeg",
+    synopsis: "Asta and Yuno were abandoned together at the same church and have been inseparable since. As children, they promised to compete against each other to see who would become the next Emperor Magus.",
+    episodeList: [
+      { number: 1, title: "Asta and Yuno" },
+      { number: 2, title: "A Young Man's Vow" },
+      { number: 3, title: "To the Royal Capital of the Clover Kingdom!" },
+    ],
+  },
 ];
