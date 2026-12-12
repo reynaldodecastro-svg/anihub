@@ -107,7 +107,7 @@ export const ANIME_LIST = [
     genre: "Action",
     episodes: 170,
     rating: "8.2",
-    image: "/blackclover.jpeg",
+    image: "/images/blackclover.jpeg",
     synopsis: "Asta and Yuno were abandoned together at the same church and have been inseparable since. As children, they promised to compete against each other to see who would become the next Emperor Magus.",
     episodeList: [
       { number: 1, title: "Asta and Yuno" },
