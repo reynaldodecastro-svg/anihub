@@ -1,13 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 
 export default function AnimeCard({ id, title, genre, episodes, rating, image, synopsis }) {
   const [saved, setSaved] = useState(false);
 
+  useEffect(() => {
+    const stored = JSON.parse(localStorage.getItem("myAnimeList") || "[]");
+    setSaved(stored.includes(id));
+  }, [id]);
+
   const handleSave = () => {
-    setSaved(!saved);
+    const stored = JSON.parse(localStorage.getItem("myAnimeList") || "[]");
+    let updated;
+
+    if (stored.includes(id)) {
+      updated = stored.filter((item) => item !== id);
+      setSaved(false);
+    } else {
+      updated = [...stored, id];
+      setSaved(true);
+    }
+
+    localStorage.setItem("myAnimeList", JSON.stringify(updated));
+    window.dispatchEvent(new Event("myListUpdated"));
   };
 
   return (
