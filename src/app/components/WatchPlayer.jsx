@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 
 export default function WatchPlayer({ anime }) {
@@ -10,12 +10,45 @@ export default function WatchPlayer({ anime }) {
   ];
 
   const [currentEp, setCurrentEp] = useState(episodes[0]);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const videoRef = useRef(null);
+
+  const stopVideo = () => {
+    if (videoRef.current) {
+      videoRef.current.pause();
+      videoRef.current.currentTime = 0;
+    }
+    setIsPlaying(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (videoRef.current) {
+        videoRef.current.pause();
+        videoRef.current.removeAttribute("src");
+        videoRef.current.load();
+      }
+    };
+  }, []);
+
+  const handlePlayClick = () => {
+    if (videoRef.current) {
+      videoRef.current.play();
+      setIsPlaying(true);
+    }
+  };
+
+  const handleEpisodeChange = (ep) => {
+    stopVideo();
+    setCurrentEp(ep);
+  };
 
   return (
     <div className="max-w-5xl mx-auto">
       <div className="flex items-center justify-between mb-4">
         <Link
           href="/"
+          onClick={stopVideo}
           className="text-xs text-zinc-400 hover:text-pink-500 transition-colors"
         >
           ← Back to Catalog
@@ -25,19 +58,40 @@ export default function WatchPlayer({ anime }) {
         </span>
       </div>
 
-      <div className="w-full aspect-video bg-black border border-zinc-800 rounded-xl overflow-hidden mb-6">
+      <div className="relative w-full aspect-video bg-black border border-zinc-800 rounded-xl overflow-hidden mb-6">
         <video
+          ref={videoRef}
           key={`${anime.id}-${currentEp.number}`}
           src="/images/anime-preview.mp4"
           poster={anime.image}
           controls
-          autoPlay
           loop
           playsInline
+          onPlay={() => setIsPlaying(true)}
+          onPause={() => setIsPlaying(false)}
           className="w-full h-full object-contain bg-black"
         >
           Your browser does not support the video tag.
         </video>
+
+        {!isPlaying && (
+          <button
+            type="button"
+            onClick={handlePlayClick}
+            aria-label="Play video"
+            className="absolute inset-0 flex items-center justify-center bg-black/40 hover:bg-black/30 transition-colors group"
+          >
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-pink-600 group-hover:bg-pink-500 group-hover:scale-110 transition-all flex items-center justify-center shadow-lg">
+              <svg
+                className="w-8 h-8 text-white ml-1"
+                fill="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            </div>
+          </button>
+        )}
       </div>
 
       <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-6">
@@ -69,7 +123,7 @@ export default function WatchPlayer({ anime }) {
             return (
               <button
                 key={ep.number}
-                onClick={() => setCurrentEp(ep)}
+                onClick={() => handleEpisodeChange(ep)}
                 className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors border ${
                   isActive
                     ? "bg-pink-600 text-white border-pink-500"
