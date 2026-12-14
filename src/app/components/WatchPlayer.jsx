@@ -1,102 +1,84 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function WatchPlayer({ anime }) {
-  const router = useRouter();
-  const [currentEp, setCurrentEp] = useState(1);
+  const episodes = anime.episodeList || [
+    { number: 1, title: "Episode 1" },
+    { number: 2, title: "Episode 2" },
+  ];
 
-  if (!anime) {
-    return (
-      <div className="text-center py-16">
-        <h1 className="text-xl font-bold mb-4">Anime not found</h1>
-        <button
-          onClick={() => router.push("/")}
-          className="bg-pink-600 text-white text-sm font-semibold px-5 py-2 rounded-full"
-        >
-          Back to Home
-        </button>
-      </div>
-    );
-  }
-
-  const activeEpisode =
-    anime.episodeList.find((ep) => ep.number === currentEp) ||
-    anime.episodeList[0];
+  const [currentEp, setCurrentEp] = useState(episodes[0]);
 
   return (
-    <div>
-      <button
-        onClick={() => router.back()}
-        className="text-xs text-zinc-400 hover:text-white mb-4 inline-block"
-      >
-        ← Back
-      </button>
+    <div className="max-w-5xl mx-auto">
+      <div className="flex items-center justify-between mb-4">
+        <Link
+          href="/"
+          className="text-xs text-zinc-400 hover:text-pink-500 transition-colors"
+        >
+          ← Back to Catalog
+        </Link>
+        <span className="text-xs text-zinc-400">
+          Now Watching: <strong className="text-white">{anime.title}</strong> — EP {currentEp.number}
+        </span>
+      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2">
-          <div className="relative bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden aspect-video flex flex-col items-center justify-center p-6 text-center">
-            <img
-              src={anime.image}
-              alt={anime.title}
-              className="absolute inset-0 w-full h-full object-cover opacity-20"
-            />
-            <div className="relative z-10">
-              <span className="bg-pink-600 text-white text-xs font-bold px-3 py-1 rounded-full">
-                Episode {activeEpisode.number}
-              </span>
-              <h2 className="text-xl sm:text-2xl font-bold text-white mt-3">
-                {activeEpisode.title}
-              </h2>
-              <p className="text-xs text-zinc-400 mt-2">
-                Now Playing • {anime.title} (SUB / DUB)
-              </p>
-            </div>
-          </div>
+      <div className="w-full aspect-video bg-black border border-zinc-800 rounded-xl overflow-hidden mb-6">
+        <video
+          key={`${anime.id}-${currentEp.number}`}
+          src="/anime-preview.mp4"
+          poster={anime.image}
+          controls
+          autoPlay
+          playsInline
+          className="w-full h-full object-contain bg-black"
+        >
+          Your browser does not support the video tag.
+        </video>
+      </div>
 
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-6 mt-4 flex flex-col sm:flex-row gap-4">
-            <img
-              src={anime.image}
-              alt={anime.title}
-              className="w-24 h-36 object-cover rounded-lg bg-zinc-800 flex-shrink-0"
-            />
-            <div>
-              <div className="flex items-center gap-3 text-xs text-zinc-400 mb-1">
-                <span className="text-pink-500 font-semibold">{anime.genre}</span>
-                <span className="text-yellow-400 font-semibold">★ {anime.rating}</span>
-                <span>{anime.episodes} Total Episodes</span>
-              </div>
-              <h1 className="text-2xl font-bold text-white mb-2">
-                {anime.title}
-              </h1>
-              <p className="text-sm text-zinc-400 leading-relaxed">
-                {anime.synopsis}
-              </p>
-            </div>
+      <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <span className="text-xs font-bold text-pink-500 uppercase">
+              {anime.genre}
+            </span>
+            <h1 className="text-2xl font-bold text-white">{anime.title}</h1>
+            <p className="text-sm text-zinc-400 mt-1">
+              Episode {currentEp.number}: {currentEp.title}
+            </p>
           </div>
+          <span className="text-sm text-yellow-400 font-semibold">
+            ★ {anime.rating} • {anime.episodes} Episodes
+          </span>
         </div>
 
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5 self-start">
-          <h3 className="text-sm font-bold text-white mb-3">
-            Episodes ({anime.episodeList.length} Available)
-          </h3>
-          <div className="flex flex-col gap-2">
-            {anime.episodeList.map((ep) => (
+        <p className="text-zinc-300 text-sm leading-relaxed mb-6">
+          {anime.synopsis}
+        </p>
+
+        <h2 className="text-sm font-bold text-white uppercase tracking-wider mb-3">
+          Episodes
+        </h2>
+        <div className="flex flex-wrap gap-2">
+          {episodes.map((ep) => {
+            const isActive = ep.number === currentEp.number;
+            return (
               <button
                 key={ep.number}
-                onClick={() => setCurrentEp(ep.number)}
-                className={`text-left p-3 rounded-lg text-xs transition-colors flex items-center gap-3 ${
-                  currentEp === ep.number
-                    ? "bg-pink-600 text-white font-semibold"
-                    : "bg-zinc-950 hover:bg-zinc-800 text-zinc-300 border border-zinc-800"
+                onClick={() => setCurrentEp(ep)}
+                className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors border ${
+                  isActive
+                    ? "bg-pink-600 text-white border-pink-500"
+                    : "bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border-zinc-700"
                 }`}
               >
-                <span className="font-bold">EP {ep.number}</span>
-                <span className="line-clamp-1">{ep.title}</span>
+                EP {ep.number}: {ep.title}
               </button>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </div>
     </div>
