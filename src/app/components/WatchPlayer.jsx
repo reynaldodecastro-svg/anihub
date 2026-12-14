@@ -32,7 +32,7 @@ export default function WatchPlayer({ anime }) {
   }, []);
 
   const handlePlayClick = () => {
-    if (videoRef.current) {
+    if (videoRef.current && anime.video) {
       videoRef.current.play();
       setIsPlaying(true);
     }
@@ -59,38 +59,51 @@ export default function WatchPlayer({ anime }) {
       </div>
 
       <div className="relative w-full aspect-video bg-black border border-zinc-800 rounded-xl overflow-hidden mb-6">
-        <video
-          ref={videoRef}
-          key={`${anime.id}-${currentEp.number}`}
-          src="/images/anime-preview.mp4"
-          poster={anime.image}
-          controls
-          loop
-          playsInline
-          onPlay={() => setIsPlaying(true)}
-          onPause={() => setIsPlaying(false)}
-          className="w-full h-full object-contain bg-black"
-        >
-          Your browser does not support the video tag.
-        </video>
+        {anime.video ? (
+          <>
+            <video
+              ref={videoRef}
+              key={`${anime.id}-${currentEp.number}`}
+              src={anime.video}
+              poster={anime.image}
+              controls
+              loop
+              playsInline
+              onPlay={() => setIsPlaying(true)}
+              onPause={() => setIsPlaying(false)}
+              className="w-full h-full object-contain bg-black"
+            >
+              Your browser does not support the video tag.
+            </video>
 
-        {!isPlaying && (
-          <button
-            type="button"
-            onClick={handlePlayClick}
-            aria-label="Play video"
-            className="absolute inset-0 flex items-center justify-center bg-black/40 hover:bg-black/30 transition-colors group"
-          >
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-pink-600 group-hover:bg-pink-500 group-hover:scale-110 transition-all flex items-center justify-center shadow-lg">
-              <svg
-                className="w-8 h-8 text-white ml-1"
-                fill="currentColor"
-                viewBox="0 0 24 24"
+            {!isPlaying && (
+              <button
+                type="button"
+                onClick={handlePlayClick}
+                aria-label="Play video"
+                className="absolute inset-0 flex items-center justify-center bg-black/40 hover:bg-black/30 transition-colors group"
               >
-                <path d="M8 5v14l11-7z" />
-              </svg>
-            </div>
-          </button>
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-pink-600 group-hover:bg-pink-500 group-hover:scale-110 transition-all flex items-center justify-center shadow-lg">
+                  <svg
+                    className="w-8 h-8 text-white ml-1"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                </div>
+              </button>
+            )}
+          </>
+        ) : (
+          <div className="w-full h-full flex flex-col items-center justify-center text-zinc-400 p-6 text-center">
+            <p className="text-sm font-semibold text-white mb-1">
+              Video coming soon for {anime.title}
+            </p>
+            <p className="text-xs text-zinc-500">
+              Add a video path in animeData.js to play this title.
+            </p>
+          </div>
         )}
       </div>
 
