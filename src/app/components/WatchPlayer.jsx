@@ -28,10 +28,11 @@ export default function WatchPlayer({ anime }) {
       <div className="w-full aspect-video bg-black border border-zinc-800 rounded-xl overflow-hidden mb-6">
         <video
           key={`${anime.id}-${currentEp.number}`}
-          src="/anime-preview.mp4"
+          src="/images/anime-preview.mp4"
           poster={anime.image}
           controls
           autoPlay
+          loop
           playsInline
           className="w-full h-full object-contain bg-black"
         >
